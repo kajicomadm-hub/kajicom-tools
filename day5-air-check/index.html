@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoftBank Air 向き不向き診断 | KAJICOM</title>
+<meta name="description" content="SoftBank Airが自分に合うか5問で診断。工事不要Wi-Fiのメリット・デメリットを正直に教えます。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; background: #f0f9ff; color: #1a1a2e; }
+  header { background: linear-gradient(135deg, #0369a1 0%, #075985 100%); color: white; padding: 20px 16px 28px; text-align: center; }
+  header .logo { font-size: 13px; opacity: 0.7; letter-spacing: 2px; margin-bottom: 8px; }
+  header h1 { font-size: clamp(20px, 5vw, 28px); font-weight: 800; line-height: 1.3; }
+  header p { font-size: 14px; opacity: 0.85; margin-top: 8px; }
+  .badge { display: inline-block; background: #38bdf8; color: #0c4a6e; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .container { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: white; border-radius: 16px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 20px; color: #075985; }
+  .progress-bar { height: 6px; background: #e0f2fe; border-radius: 3px; margin-bottom: 24px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #0369a1, #38bdf8); border-radius: 3px; transition: width 0.3s; }
+  .q-num { font-size: 11px; color: #0369a1; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; }
+  .q-text { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 16px; line-height: 1.5; }
+  .options { display: grid; gap: 10px; }
+  .option-btn { padding: 14px 16px; border: 2px solid #e0f2fe; border-radius: 12px; background: white; font-size: 14px; cursor: pointer; text-align: left; transition: all 0.15s; color: #1a1a2e; font-family: inherit; display: flex; align-items: center; gap: 10px; }
+  .option-btn:hover { border-color: #0369a1; background: #f0f9ff; }
+  .option-btn.selected { border-color: #0369a1; background: #e0f2fe; font-weight: 700; }
+  .option-btn .opt-icon { font-size: 20px; flex-shrink: 0; }
+  #result { display: none; }
+  .verdict { border-radius: 16px; padding: 28px 24px; text-align: center; margin-bottom: 16px; }
+  .verdict.perfect { background: linear-gradient(135deg, #16a34a, #15803d); color: white; }
+  .verdict.good { background: linear-gradient(135deg, #0369a1, #075985); color: white; }
+  .verdict.maybe { background: linear-gradient(135deg, #d97706, #b45309); color: white; }
+  .verdict.no { background: linear-gradient(135deg, #dc2626, #b91c1c); color: white; }
+  .verdict .big-icon { font-size: 60px; margin-bottom: 12px; }
+  .verdict .score-label { font-size: 13px; opacity: 0.8; margin-bottom: 4px; }
+  .verdict .score { font-size: 40px; font-weight: 900; color: #fde68a; }
+  .verdict .title { font-size: 20px; font-weight: 800; margin: 8px 0; }
+  .verdict .subtitle { font-size: 14px; opacity: 0.85; line-height: 1.6; }
+  .check-list { background: white; border-radius: 14px; padding: 20px; margin-bottom: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .check-list h3 { font-size: 14px; font-weight: 700; color: #075985; margin-bottom: 12px; }
+  .check-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e0f2fe; font-size: 13px; align-items: flex-start; }
+  .check-row:last-child { border-bottom: none; }
+  .check-row .icon { flex-shrink: 0; font-size: 16px; }
+  .dm-cta { background: linear-gradient(135deg, #0369a1, #075985); color: white; border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 16px; }
+  .dm-cta h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+  .dm-cta p { font-size: 13px; opacity: 0.85; line-height: 1.6; margin-bottom: 16px; }
+  .dm-btn { display: inline-block; background: white; color: #0369a1; padding: 13px 28px; border-radius: 30px; text-decoration: none; font-size: 14px; font-weight: 800; }
+  .cb-box { background: #fef3c7; border: 2px solid #fde68a; border-radius: 12px; padding: 16px; text-align: center; margin-bottom: 12px; }
+  .cb-box .cb-title { font-size: 13px; color: #92400e; font-weight: 700; margin-bottom: 4px; }
+  .cb-box .cb-amount { font-size: 28px; font-weight: 900; color: #d97706; }
+  .cb-box .cb-note { font-size: 12px; color: #78350f; margin-top: 4px; }
+  footer { text-align: center; padding: 20px; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">KAJICOM</div>
+  <div class="badge">無料診断</div>
+  <h1>SoftBank Air<br>向き不向き診断</h1>
+  <p>5問に答えるだけ。あなたに合うか<br>正直に教えます。</p>
+</header>
+<div class="container">
+  <div class="card" id="quiz-card">
+    <h2>📡 あなたの状況をチェック</h2>
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width:20%"></div></div>
+    <div id="quiz-area"></div>
+  </div>
+  <div id="result"></div>
+</div>
+<footer>© 2026 KAJICOM | <a href="https://twitter.com/sumahokojirima" style="color:#aaa">@sumahokojirima</a></footer>
+
+<script>
+const questions = [
+  { num: 1, text: "引越しの予定はありますか？", options: [
+    { icon: "📦", text: "近々引越しがある", val: 3 },
+    { icon: "🏠", text: "当分は今の場所に住む", val: 0 },
+  ]},
+  { num: 2, text: "ネットの主な用途は？", options: [
+    { icon: "📺", text: "動画・SNS・テレワーク", val: 2 },
+    { icon: "🎮", text: "オンラインゲーム（FPS・格ゲー等）", val: -3 },
+    { icon: "📧", text: "メール・調べもの程度", val: 2 },
+  ]},
+  { num: 3, text: "月のデータ使用量はどれくらい？", options: [
+    { icon: "📶", text: "〜100GB程度", val: 2 },
+    { icon: "🔥", text: "200GB以上使う", val: -1 },
+    { icon: "❓", text: "よくわからない", val: 1 },
+  ]},
+  { num: 4, text: "今のスマホキャリアは？", options: [
+    { icon: "🟡", text: "ソフトバンク", val: 3 },
+    { icon: "📱", text: "ドコモ・au・楽天など", val: 1 },
+    { icon: "💚", text: "Y!mobile・LINEモなど", val: 2 },
+  ]},
+  { num: 5, text: "自宅のネット環境の現状は？", options: [
+    { icon: "🚫", text: "まだネット回線がない", val: 3 },
+    { icon: "⏳", text: "光回線の工事待ちが面倒", val: 3 },
+    { icon: "✅", text: "光回線で満足している", val: -2 },
+    { icon: "📡", text: "スマホのテザリングで対応中", val: 2 },
+  ]},
+];
+
+let current = 0;
+let totalScore = 0;
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('progress').style.width = ((current+1)/5*100) + '%';
+  let html = `<div class="q-num">Q${q.num} / 5</div><div class="q-text">${q.text}</div><div class="options">`;
+  q.options.forEach((opt, i) => {
+    html += `<button class="option-btn" onclick="selectAnswer(${opt.val}, this)"><span class="opt-icon">${opt.icon}</span><span>${opt.text}</span></button>`;
+  });
+  html += '</div>';
+  document.getElementById('quiz-area').innerHTML = html;
+}
+
+function selectAnswer(val, btn) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  totalScore += val;
+  current++;
+  setTimeout(() => {
+    if (current < questions.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 300);
+}
+
+function showResult() {
+  document.getElementById('quiz-card').style.display = 'none';
+
+  let verdictClass, bigIcon, title, subtitle, pros, cons, showDM;
+  const pct = Math.min(100, Math.max(0, Math.round((totalScore / 13) * 100)));
+
+  if (totalScore >= 8) {
+    verdictClass = 'perfect'; bigIcon = '🎯';
+    title = 'かなり向いています！';
+    subtitle = 'あなたの状況にSoftBank Airはよくマッチしています。\nキャッシュバック込みで実質負担を大幅に減らせます。';
+    pros = ['引越しても持っていけるので長期的にコスパ良し', 'ソフトバンクスマホとのセット割でさらにお得', '工事不要で申し込みから数日で使える'];
+    cons = ['エリアによって電波強度に差がある（要確認）'];
+    showDM = true;
+  } else if (totalScore >= 4) {
+    verdictClass = 'good'; bigIcon = '👍';
+    title = '向いていると思います';
+    subtitle = '条件次第でメリットが大きいです。\nエリア確認だけしてから判断するのがおすすめ。';
+    pros = ['工事の手間がなくすぐ使える', 'CBキャンペーンで実質負担を抑えられる'];
+    cons = ['ヘビーゲーマーには向かない可能性あり', 'エリア確認が必須'];
+    showDM = true;
+  } else if (totalScore >= 0) {
+    verdictClass = 'maybe'; bigIcon = '🤔';
+    title = '人によります';
+    subtitle = 'メリットもありますが、今の状況だと\nデメリットが出やすい可能性も。要確認。';
+    pros = ['工事不要・すぐ使えるのは魅力'];
+    cons = ['光回線で満足しているなら変える必要なし', '用途によっては不安定なことも'];
+    showDM = true;
+  } else {
+    verdictClass = 'no'; bigIcon = '⚠️';
+    title = 'あまり向いていません';
+    subtitle = 'オンラインゲームや超ヘビー利用には\n光回線の方が安定します。正直に言います。';
+    pros = ['工事不要という点は変わらず便利'];
+    cons = ['FPS等のゲームには遅延が出やすい', '月200GB超では速度制限リスク'];
+    showDM = false;
+  }
+
+  let html = `
+    <div class="verdict ${verdictClass}">
+      <div class="big-icon">${bigIcon}</div>
+      <div class="score-label">適合スコア</div>
+      <div class="score">${pct}点</div>
+      <div class="title">${title}</div>
+      <div class="subtitle">${subtitle}</div>
+    </div>`;
+
+  if (showDM) {
+    html += `
+    <div class="cb-box">
+      <div class="cb-title">🎁 今申し込むと</div>
+      <div class="cb-amount">最大 ¥50,000以上 CB</div>
+      <div class="cb-note">月額を実質ゼロに近づけられます</div>
+    </div>`;
+  }
+
+  html += `
+    <div class="check-list">
+      <h3>✅ あなたに合う点</h3>
+      ${pros.map(p => `<div class="check-row"><span class="icon">✅</span><span>${p}</span></div>`).join('')}
+    </div>
+    <div class="check-list">
+      <h3>⚠️ 気をつける点</h3>
+      ${cons.map(c => `<div class="check-row"><span class="icon">⚠️</span><span>${c}</span></div>`).join('')}
+    </div>`;
+
+  if (showDM) {
+    html += `
+    <div class="dm-cta">
+      <h3>📍 エリア確認・無料相談</h3>
+      <p>「自分の住所で使えるか確認してほしい」<br>「料金シミュレーションをしてほしい」<br>DMで無料対応します。しつこい勧誘なし。</p>
+      <a href="https://twitter.com/messages/compose?recipient_id=1490219620045045760&text=Air気になる" class="dm-btn" target="_blank">「Air気になる」とDMする</a>
+    </div>`;
+  } else {
+    html += `
+    <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:16px;padding:22px;text-align:center">
+      <h3 style="color:#15803d;font-size:16px;font-weight:800;margin-bottom:8px">📱 スマホ代の節約なら</h3>
+      <p style="font-size:13px;color:#166534;line-height:1.6;margin-bottom:14px">Airが合わなくても、MNPで月6,000円の節約はできます。<br>乗り換え相談もDMでどうぞ。</p>
+      <a href="https://twitter.com/messages/compose?recipient_id=1490219620045045760&text=MNP相談" target="_blank" style="display:inline-block;background:#15803d;color:white;padding:12px 28px;border-radius:30px;text-decoration:none;font-size:14px;font-weight:800">「MNP相談」とDM</a>
+    </div>`;
+  }
+
+  document.getElementById('result').innerHTML = html;
+  document.getElementById('result').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

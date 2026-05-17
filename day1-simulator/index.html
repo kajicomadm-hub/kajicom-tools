@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>スマホ代節約シミュレーター | KAJICOM</title>
+<meta name="description" content="今のスマホ代を入力するだけ。乗り換えでいくら節約できるか30秒でわかります。">
+<meta property="og:title" content="スマホ代節約シミュレーター">
+<meta property="og:description" content="乗り換えでいくら節約できる？30秒でわかる無料シミュレーター">
+<meta property="og:type" content="website">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: #f5f7fa;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+    color: white;
+    padding: 20px 16px 28px;
+    text-align: center;
+  }
+  header .logo { font-size: 13px; opacity: 0.7; letter-spacing: 2px; margin-bottom: 8px; }
+  header h1 { font-size: clamp(22px, 5vw, 30px); font-weight: 800; line-height: 1.3; }
+  header p { font-size: 14px; opacity: 0.85; margin-top: 8px; }
+  .badge {
+    display: inline-block;
+    background: #e94560;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  .container { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 16px; color: #0f3460; }
+
+  .form-group { margin-bottom: 18px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; }
+  select, input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e8edf5;
+    border-radius: 10px;
+    font-size: 16px;
+    color: #1a1a2e;
+    background: #fafbfd;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s;
+  }
+  select:focus, input:focus {
+    outline: none;
+    border-color: #0f3460;
+    background: white;
+  }
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: "▼";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: #999;
+    pointer-events: none;
+  }
+  input[type="number"] { font-weight: 700; }
+  .input-suffix { position: relative; }
+  .input-suffix span {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #888;
+  }
+
+  .range-hints {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .hint-btn {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .hint-btn:hover { background: #c7d2fe; }
+
+  .calc-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #e94560, #c62a47);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 14px rgba(233,69,96,0.4);
+  }
+  .calc-btn:active { transform: scale(0.98); }
+
+  /* Results */
+  #result { display: none; }
+  .result-hero {
+    background: linear-gradient(135deg, #0f3460, #16213e);
+    color: white;
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .result-hero .label { font-size: 13px; opacity: 0.7; margin-bottom: 6px; }
+  .result-hero .amount {
+    font-size: clamp(36px, 10vw, 52px);
+    font-weight: 900;
+    color: #ffd700;
+    line-height: 1;
+  }
+  .result-hero .sub { font-size: 14px; opacity: 0.8; margin-top: 8px; }
+  .result-hero .annual {
+    margin-top: 14px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+  .result-hero .annual strong { color: #ffd700; font-size: 18px; }
+
+  .plans-grid { display: grid; gap: 12px; }
+  .plan-card {
+    border: 2px solid #e8edf5;
+    border-radius: 14px;
+    padding: 16px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .plan-card.best {
+    border-color: #e94560;
+    background: #fff5f7;
+  }
+  .plan-card .best-badge {
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    background: #e94560;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+  }
+  .plan-name { font-size: 15px; font-weight: 700; color: #0f3460; margin-bottom: 4px; }
+  .plan-price { font-size: 22px; font-weight: 900; color: #e94560; }
+  .plan-price span { font-size: 13px; font-weight: 400; color: #888; }
+  .plan-save { font-size: 12px; color: #16a34a; font-weight: 600; margin-top: 4px; }
+  .plan-note { font-size: 11px; color: #999; margin-top: 4px; }
+  .plan-link {
+    display: block;
+    margin-top: 12px;
+    background: #0f3460;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: opacity 0.2s;
+  }
+  .plan-link:hover { opacity: 0.85; }
+  .plan-link.secondary {
+    background: #eef2ff;
+    color: #0f3460;
+  }
+
+  .dm-card {
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border: 2px solid #86efac;
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+  }
+  .dm-card h3 { font-size: 16px; font-weight: 800; color: #15803d; margin-bottom: 8px; }
+  .dm-card p { font-size: 13px; color: #166534; line-height: 1.6; margin-bottom: 14px; }
+  .dm-btn {
+    display: inline-block;
+    background: #15803d;
+    color: white;
+    padding: 12px 28px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+
+  .note-card {
+    background: #fffbeb;
+    border: 2px solid #fde68a;
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .note-card h3 { font-size: 14px; font-weight: 700; color: #92400e; margin-bottom: 8px; }
+  .note-card p { font-size: 12px; color: #78350f; line-height: 1.6; }
+  .note-card a { color: #d97706; font-weight: 700; }
+
+  .share-section { text-align: center; margin-top: 20px; }
+  .share-section p { font-size: 13px; color: #666; margin-bottom: 10px; }
+  .share-btn {
+    display: inline-block;
+    background: #1da1f2;
+    color: white;
+    padding: 10px 22px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: #aaa;
+  }
+
+  .separator { height: 1px; background: #e8edf5; margin: 20px 0; }
+
+  @media (max-width: 360px) {
+    .card { padding: 18px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">KAJICOM</div>
+  <div class="badge">無料ツール</div>
+  <h1>スマホ代<br>節約シミュレーター</h1>
+  <p>今の料金を入力するだけ。<br>乗り換えで年間いくら得するか30秒でわかる。</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>📱 現在の状況を入力</h2>
+
+    <div class="form-group">
+      <label>今の携帯キャリア</label>
+      <div class="select-wrap">
+        <select id="carrier">
+          <option value="">選択してください</option>
+          <option value="docomo">NTTドコモ</option>
+          <option value="au">au</option>
+          <option value="softbank">ソフトバンク</option>
+          <option value="rakuten">楽天モバイル</option>
+          <option value="ymobile">Y!mobile</option>
+          <option value="ahamo">ahamo</option>
+          <option value="other">その他・格安SIM</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>毎月のスマホ代（円）</label>
+      <div class="input-suffix">
+        <input type="number" id="monthly-cost" placeholder="例：8500" min="0" max="30000" step="100">
+        <span>円/月</span>
+      </div>
+      <div class="range-hints">
+        <button class="hint-btn" onclick="setCost(5000)">5,000円</button>
+        <button class="hint-btn" onclick="setCost(7000)">7,000円</button>
+        <button class="hint-btn" onclick="setCost(9000)">9,000円</button>
+        <button class="hint-btn" onclick="setCost(12000)">12,000円</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>データ使用量（月）</label>
+      <div class="select-wrap">
+        <select id="data-usage">
+          <option value="low">〜5GB（SNS・調べもの程度）</option>
+          <option value="medium" selected>5〜20GB（動画もたまに見る）</option>
+          <option value="high">20〜50GB（動画・テレワークあり）</option>
+          <option value="unlimited">50GB超（ほぼ無制限で使いたい）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>通話のよく使い方</label>
+      <div class="select-wrap">
+        <select id="call-usage">
+          <option value="none">ほぼかけない（LINE・メインで十分）</option>
+          <option value="short">たまにかける（月数回程度）</option>
+          <option value="frequent">よくかける（月1時間以上）</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">
+      💰 節約額を計算する
+    </button>
+  </div>
+
+  <!-- Results -->
+  <div id="result">
+
+    <div class="result-hero" id="hero-section">
+      <div class="label">乗り換えで節約できる金額</div>
+      <div class="amount" id="monthly-save">¥0</div>
+      <div class="sub">毎月の節約額</div>
+      <div class="annual">
+        年間で <strong id="annual-save">¥0</strong> お得になります
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🏆 あなたへのおすすめプラン</h2>
+      <div class="plans-grid" id="plans-container"></div>
+    </div>
+
+    <div class="dm-card">
+      <h3>🏠 ネット代も一緒に見直したい方へ</h3>
+      <p>
+        SoftBank Airなら工事不要、最短翌日から使えます。<br>
+        エリア確認・料金シミュレーションを<br>
+        <strong>無料で個別に対応します。</strong>
+      </p>
+      <a href="https://twitter.com/messages/compose?recipient_id=1490219620045045760&text=Air気になる" class="dm-btn" target="_blank">
+        X（Twitter）で「Air気になる」とDM
+      </a>
+    </div>
+
+    <div class="separator"></div>
+
+    <div class="note-card">
+      <h3>📝 乗り換えの詳しいやり方はnoteで無料公開中</h3>
+      <p>
+        ポイントサイト経由で申し込むだけで<strong>+最大1万円</strong>の還元も。<br>
+        やり方を全部まとめた記事があります。<br>
+        <a href="https://note.com" target="_blank">→ noteで読む（無料）</a>
+      </p>
+    </div>
+
+    <div class="share-section">
+      <p>結果をXでシェアして、周りにも教えてあげましょう</p>
+      <a href="#" id="share-btn" class="share-btn" target="_blank">
+        🐦 結果をポストする
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  © 2026 KAJICOM | <a href="https://twitter.com/sumahokojirima" style="color:#aaa">@sumahokojirima</a>
+</footer>
+
+<script>
+function setCost(val) {
+  document.getElementById('monthly-cost').value = val;
+}
+
+const PLANS = {
+  rakuten: {
+    name: '楽天モバイル',
+    price: 1078,
+    data: 'unlimited',
+    note: '3GBまで980円、無制限でも2,178円',
+    link: 'https://note.com', // 楽天アフィリリンク（承認後に差し替え）
+    linkText: '楽天モバイルの詳細を見る'
+  },
+  ahamo: {
+    name: 'ahamo（ドコモ）',
+    price: 2970,
+    data: 'medium',
+    note: '20GB・5分通話無料・ドコモ回線',
+    link: 'https://px.a8.net/svt/ejp?a8mat=3T47R2+2EBW9M+4TIO+5ZEMP',
+    linkText: 'ahamoに乗り換える'
+  },
+  ymobile: {
+    name: 'Y!mobile',
+    price: 2178,
+    data: 'low',
+    note: 'シンプルS(4GB)。ソフトバンク回線で安定',
+    link: 'https://note.com',
+    linkText: 'Y!mobileを詳しく見る'
+  }
+};
+
+function calculate() {
+  const carrier = document.getElementById('carrier').value;
+  const cost = parseInt(document.getElementById('monthly-cost').value);
+  const dataUsage = document.getElementById('data-usage').value;
+  const callUsage = document.getElementById('call-usage').value;
+
+  if (!carrier) {
+    alert('キャリアを選択してください');
+    return;
+  }
+  if (!cost || cost < 100) {
+    alert('現在の月額料金を入力してください');
+    return;
+  }
+
+  // すでに格安なら特別メッセージ
+  if (cost < 3000) {
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('monthly-save').textContent = '¥0〜';
+    document.getElementById('annual-save').textContent = '十分安い！';
+    document.getElementById('plans-container').innerHTML = `
+      <div style="padding:16px;text-align:center;color:#666;font-size:14px;">
+        月${cost.toLocaleString()}円は<strong>すでにかなり安い</strong>です👏<br><br>
+        次のステップはネット代の見直しです。<br>
+        SoftBank Airなら工事不要で月額節約できます。
+      </div>`;
+    setupShare(0, cost);
+    document.getElementById('result').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+
+  // プラン選定ロジック
+  let recommended = [];
+
+  if (dataUsage === 'unlimited' || dataUsage === 'high') {
+    recommended.push({...PLANS.rakuten, isBest: true});
+    recommended.push({...PLANS.ahamo, isBest: false});
+  } else if (dataUsage === 'medium') {
+    if (callUsage === 'frequent') {
+      recommended.push({...PLANS.ahamo, isBest: true});
+      recommended.push({...PLANS.rakuten, isBest: false});
+    } else {
+      recommended.push({...PLANS.rakuten, isBest: true});
+      recommended.push({...PLANS.ahamo, isBest: false});
+    }
+  } else {
+    recommended.push({...PLANS.ymobile, isBest: true});
+    recommended.push({...PLANS.rakuten, isBest: false});
+  }
+
+  const bestPlan = recommended[0];
+  const monthlyDiff = cost - bestPlan.price;
+  const annualDiff = monthlyDiff * 12;
+
+  document.getElementById('monthly-save').textContent = '¥' + monthlyDiff.toLocaleString();
+  document.getElementById('annual-save').textContent = '¥' + annualDiff.toLocaleString();
+
+  let plansHTML = '';
+  recommended.forEach((plan, i) => {
+    const save = cost - plan.price;
+    plansHTML += `
+      <div class="plan-card ${plan.isBest ? 'best' : ''}">
+        ${plan.isBest ? '<div class="best-badge">★ おすすめ</div>' : ''}
+        <div class="plan-name">${plan.name}</div>
+        <div class="plan-price">¥${plan.price.toLocaleString()}<span>/月〜</span></div>
+        <div class="plan-save">月 ¥${save.toLocaleString()} 節約 → 年間 ¥${(save*12).toLocaleString()} お得</div>
+        <div class="plan-note">${plan.note}</div>
+        <a href="${plan.link}" target="_blank" class="plan-link ${plan.isBest ? '' : 'secondary'}">${plan.linkText}</a>
+      </div>`;
+  });
+
+  document.getElementById('plans-container').innerHTML = plansHTML;
+  setupShare(monthlyDiff, cost);
+
+  document.getElementById('result').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('result').scrollIntoView({behavior:'smooth'});
+  }, 100);
+}
+
+function setupShare(saving, current) {
+  const text = saving > 0
+    ? `スマホ代シミュレーターやってみた！月${current.toLocaleString()}円→乗り換えで月${saving.toLocaleString()}円節約できるらしい😱年間${(saving*12).toLocaleString()}円…やばい #スマホ代節約 #MNP`
+    : `スマホ代シミュレーターやってみた！月${current.toLocaleString()}円はもう十分安かった笑 次はネット代を見直す予定 #節約 #固定費見直し`;
+  const url = encodeURIComponent(location.href);
+  document.getElementById('share-btn').href =
+    `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${url}`;
+}
+</script>
+</body>
+</html>
