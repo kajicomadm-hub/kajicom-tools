@@ -1,0 +1,5 @@
+.env
+__pycache__/
+*.pyc
+post_log.txt
+post_index.json

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>節約ロードマップ生成ツール | KAJICOM</title>
+<meta name="description" content="あなた専用の節約ロードマップを自動生成。月収・家族構成・現状から最短ルートを提示します。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; background: #f5f7fa; color: #1a1a2e; }
+  header { background: linear-gradient(135deg, #064e3b 0%, #065f46 100%); color: white; padding: 20px 16px 28px; text-align: center; }
+  header .logo { font-size: 13px; opacity: 0.7; letter-spacing: 2px; margin-bottom: 8px; }
+  header h1 { font-size: clamp(20px, 5vw, 28px); font-weight: 800; line-height: 1.3; }
+  header p { font-size: 14px; opacity: 0.85; margin-top: 8px; }
+  .badge { display: inline-block; background: #6ee7b7; color: #064e3b; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .container { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: white; border-radius: 16px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 16px; color: #064e3b; }
+  .form-group { margin-bottom: 18px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; }
+  select, input[type="number"] { width: 100%; padding: 12px 14px; border: 2px solid #e8edf5; border-radius: 10px; font-size: 15px; color: #1a1a2e; background: #fafbfd; appearance: none; -webkit-appearance: none; }
+  select:focus, input:focus { outline: none; border-color: #064e3b; }
+  .select-wrap { position: relative; }
+  .select-wrap::after { content: "▼"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #999; pointer-events: none; }
+  .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .check-pill { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 2px solid #e8edf5; border-radius: 10px; cursor: pointer; transition: all 0.15s; font-size: 13px; }
+  .check-pill:hover { border-color: #059669; background: #f0fdf4; }
+  .check-pill input { accent-color: #059669; flex-shrink: 0; }
+  .generate-btn { width: 100%; background: linear-gradient(135deg, #059669, #064e3b); color: white; border: none; border-radius: 12px; padding: 16px; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(5,150,105,0.4); }
+  #result { display: none; }
+  .summary-hero { background: linear-gradient(135deg, #064e3b, #065f46); color: white; border-radius: 16px; padding: 28px 24px; margin-bottom: 16px; }
+  .summary-hero h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; opacity: 0.85; text-align: center; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-box { background: rgba(255,255,255,0.12); border-radius: 12px; padding: 14px; text-align: center; }
+  .stat-box .stat-label { font-size: 11px; opacity: 0.75; margin-bottom: 4px; }
+  .stat-box .stat-val { font-size: 22px; font-weight: 900; color: #6ee7b7; }
+  .stat-box .stat-sub { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+  .roadmap-card { background: white; border-radius: 16px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .roadmap-card h2 { font-size: 17px; font-weight: 700; color: #064e3b; margin-bottom: 20px; }
+  .step { display: flex; gap: 14px; margin-bottom: 20px; position: relative; }
+  .step::before { content: ''; position: absolute; left: 19px; top: 38px; bottom: -20px; width: 2px; background: #d1fae5; }
+  .step:last-child::before { display: none; }
+  .step-num { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; flex-shrink: 0; }
+  .step-num.s1 { background: #fef3c7; color: #d97706; }
+  .step-num.s2 { background: #dbeafe; color: #1e40af; }
+  .step-num.s3 { background: #fce7f3; color: #be185d; }
+  .step-num.s4 { background: #d1fae5; color: #059669; }
+  .step-num.s5 { background: #ede9fe; color: #7c3aed; }
+  .step-content { flex: 1; }
+  .step-title { font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+  .step-save { font-size: 18px; font-weight: 900; color: #059669; }
+  .step-detail { font-size: 12px; color: #666; margin-top: 4px; line-height: 1.5; }
+  .step-timing { display: inline-block; font-size: 11px; background: #f0fdf4; color: #064e3b; padding: 2px 8px; border-radius: 20px; font-weight: 600; margin-top: 6px; }
+  .step-link { display: inline-block; margin-top: 8px; background: #059669; color: white; padding: 7px 14px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 700; }
+  .share-card { background: #f0fdf4; border: 2px solid #6ee7b7; border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 12px; }
+  .share-card p { font-size: 13px; color: #064e3b; margin-bottom: 12px; }
+  .share-btn { display: inline-block; background: #1da1f2; color: white; padding: 10px 22px; border-radius: 30px; text-decoration: none; font-size: 13px; font-weight: 700; }
+  .dm-card { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2px solid #86efac; border-radius: 16px; padding: 22px; text-align: center; }
+  .dm-card h3 { font-size: 16px; font-weight: 800; color: #15803d; margin-bottom: 8px; }
+  .dm-card p { font-size: 13px; color: #166534; line-height: 1.6; margin-bottom: 14px; }
+  .dm-btn { display: inline-block; background: #15803d; color: white; padding: 12px 28px; border-radius: 30px; text-decoration: none; font-size: 14px; font-weight: 800; }
+  footer { text-align: center; padding: 20px; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">KAJICOM</div>
+  <div class="badge">無料ツール</div>
+  <h1>節約ロードマップ<br>ジェネレーター</h1>
+  <p>あなた専用の節約プランを自動生成。<br>最短ルートで年間10万円超の節約へ。</p>
+</header>
+<div class="container">
+  <div class="card">
+    <h2>📋 あなたの状況を入力</h2>
+
+    <div class="form-group">
+      <label>家族構成</label>
+      <div class="select-wrap">
+        <select id="family">
+          <option value="single">一人暮らし</option>
+          <option value="couple">2人（カップル・夫婦）</option>
+          <option value="family3">3人家族（子あり）</option>
+          <option value="family4plus">4人以上の家族</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>世帯のスマホ代合計（月）</label>
+      <div style="position:relative">
+        <input type="number" id="phone-cost" placeholder="例：15000" min="0">
+        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:13px;color:#888">円/月</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>自宅ネット代（月）</label>
+      <div style="position:relative">
+        <input type="number" id="net-cost" placeholder="例：5000" min="0">
+        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:13px;color:#888">円/月</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>既に取り組んでいること（複数選択可）</label>
+      <div class="check-grid">
+        <label class="check-pill"><input type="checkbox" id="done-mnp"> MNP済み</label>
+        <label class="check-pill"><input type="checkbox" id="done-point"> ポイ活中</label>
+        <label class="check-pill"><input type="checkbox" id="done-air"> Air検討中</label>
+        <label class="check-pill"><input type="checkbox" id="done-card"> クレカ最適化</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>節約の目標</label>
+      <div class="select-wrap">
+        <select id="goal">
+          <option value="50k">まず年間5万円を目指す</option>
+          <option value="100k">年間10万円を目指す</option>
+          <option value="200k">年間20万円以上狙いたい</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="generate-btn" onclick="generate()">🗺️ ロードマップを生成する</button>
+  </div>
+
+  <div id="result">
+    <div class="summary-hero">
+      <h2>📊 あなたの節約シミュレーション</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">月間削減可能額</div>
+          <div class="stat-val" id="stat-monthly">¥0</div>
+          <div class="stat-sub">最大見込み</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">年間削減可能額</div>
+          <div class="stat-val" id="stat-annual">¥0</div>
+          <div class="stat-sub">初年度CB込み</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">ステップ数</div>
+          <div class="stat-val" id="stat-steps">0</div>
+          <div class="stat-sub">個のアクション</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">最初のアクション</div>
+          <div class="stat-val" style="font-size:14px;color:#6ee7b7;line-height:1.3" id="stat-first">-</div>
+          <div class="stat-sub">から始めよう</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="roadmap-card">
+      <h2>🗺️ あなた専用ロードマップ</h2>
+      <div id="steps-container"></div>
+    </div>
+
+    <div class="share-card">
+      <p>このロードマップをXでシェアして<br>周りにも教えてあげましょう</p>
+      <a href="#" id="share-link" class="share-btn" target="_blank">🐦 ロードマップをポストする</a>
+    </div>
+
+    <div class="dm-card">
+      <h3>🤝 一緒に進めたい方へ</h3>
+      <p>「どこから始めたらいいかわからない」<br>「自分の状況で実際にいくら節約できるか知りたい」<br>DMでご相談ください。無料で個別対応します。</p>
+      <a href="https://twitter.com/messages/compose?recipient_id=1490219620045045760&text=節約相談" class="dm-btn" target="_blank">「節約相談」とDM</a>
+    </div>
+  </div>
+</div>
+<footer>© 2026 KAJICOM | <a href="https://twitter.com/sumahokojirima" style="color:#aaa">@sumahokojirima</a></footer>
+<script>
+function v(id) { return parseInt(document.getElementById(id).value) || 0; }
+function checked(id) { return document.getElementById(id).checked; }
+
+function generate() {
+  const family = document.getElementById('family').value;
+  const phoneCost = v('phone-cost');
+  const netCost = v('net-cost');
+  const goal = document.getElementById('goal').value;
+  const doneMnp = checked('done-mnp');
+  const donePoint = checked('done-point');
+  const doneAir = checked('done-air');
+  const doneCard = checked('done-card');
+
+  const familyMult = {single:1, couple:2, family3:3, 'family4plus':4}[family] || 1;
+  let steps = [];
+  let totalMonthly = 0;
+  let totalOneTime = 0;
+
+  if (!doneMnp && phoneCost > 3000) {
+    const save = Math.min(phoneCost, 8000 * familyMult) - 2178 * familyMult;
+    steps.push({
+      cls:'s1', icon:'📱',
+      title:'スマホ代をMNPで削減',
+      save: save, saveLabel:`月 ¥${save.toLocaleString()} 削減`,
+      detail:`現在${phoneCost.toLocaleString()}円 → 格安SIM/ahamo等で大幅削減。${familyMult > 1 ? `家族${familyMult}人分で効果大。` : ''}ポイントサイト経由で申し込むと＋最大12,000pt。`,
+      timing:'今月中に',
+      link:'https://px.a8.net/svt/ejp?a8mat=3T47R2+2EBW9M+4TIO+5ZEMP',
+      linkText:'ahamoで乗り換える'
+    });
+    totalMonthly += save;
+    totalOneTime += 8000 * familyMult;
+  }
+
+  if (!doneAir && netCost > 3500) {
+    const save = netCost - 4000;
+    steps.push({
+      cls:'s2', icon:'🌐',
+      title:'ネット代をSoftBank Airに見直し',
+      save: save > 0 ? save : 0, saveLabel:`CB込み初年度 ¥${(50000).toLocaleString()} お得`,
+      detail:'工事不要で最短翌日開通。今なら最大50,000円以上のCBあり。引越し予定がある方は特におすすめ。',
+      timing:'来月中に',
+      link:'#dm',
+      linkText:'エリア確認をDMで（無料）'
+    });
+    totalMonthly += Math.max(0, save);
+    totalOneTime += 50000;
+  }
+
+  if (!donePoint) {
+    steps.push({
+      cls:'s3', icon:'💎',
+      title:'ポイントサイトに登録してポイ活開始',
+      save: 2000, saveLabel:'月 ¥2,000〜 稼げる',
+      detail:'ハピタス・モッピーに登録するだけで月1,000〜5,000pt。MNPやクレカ案件との組み合わせで効果倍増。登録は無料で5分。',
+      timing:'今日中に',
+      link:'https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE',
+      linkText:'ハピタスに無料登録'
+    });
+    totalMonthly += 2000;
+    totalOneTime += 1000;
+  }
+
+  if (!doneCard) {
+    steps.push({
+      cls:'s4', icon:'💳',
+      title:'クレカをポイントサイト経由で申し込み',
+      save: 0, saveLabel:'1枚で ¥8,000〜15,000 pt',
+      detail:'三井住友・楽天・JCBなどをポイントサイト経由で申し込むだけ。同じ手続きで数万円分のポイントが入る。年1〜2枚のペースで続けられる。',
+      timing:'今月中に',
+      link:'https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE',
+      linkText:'案件を探す'
+    });
+    totalOneTime += 10000;
+  }
+
+  steps.push({
+    cls:'s5', icon:'🔄',
+    title:'毎月の固定費を定期的に見直す',
+    save: 0, saveLabel:'年1回チェックで効果持続',
+    detail:'スマホ・ネット・保険・サブスクを半年〜1年ごとに見直す。キャンペーンが変わるため、こまめなチェックが重要。',
+    timing:'3ヶ月ごとに',
+    link:null
+  });
+
+  const annualTotal = totalMonthly * 12 + totalOneTime;
+  document.getElementById('stat-monthly').textContent = '¥' + totalMonthly.toLocaleString();
+  document.getElementById('stat-annual').textContent = '¥' + annualTotal.toLocaleString();
+  document.getElementById('stat-steps').textContent = steps.length;
+  document.getElementById('stat-first').textContent = steps[0]?.title?.slice(0,8) + '…' || '-';
+
+  let html = '';
+  steps.forEach((step, i) => {
+    html += `
+      <div class="step">
+        <div class="step-num ${step.cls}">${i+1}</div>
+        <div class="step-content">
+          <div class="step-title">${step.icon} ${step.title}</div>
+          <div class="step-save">${step.saveLabel}</div>
+          <div class="step-detail">${step.detail}</div>
+          <span class="step-timing">⏰ ${step.timing}</span>
+          ${step.link && step.link !== '#dm' ? `<br><a href="${step.link}" target="_blank" class="step-link">${step.linkText}</a>` : ''}
+          ${step.link === '#dm' ? `<br><a href="https://twitter.com/messages/compose?recipient_id=1490219620045045760&text=Air気になる" target="_blank" class="step-link">${step.linkText}</a>` : ''}
+        </div>
+      </div>`;
+  });
+  document.getElementById('steps-container').innerHTML = html;
+
+  const shareText = `節約ロードマップを作ってみた！\n年間${annualTotal.toLocaleString()}円の節約が見込めるらしい😳\n${steps.length}ステップで達成できるって。\n固定費の見直し、本当に大事。\n#節約 #固定費見直し #MNP #ポイ活`;
+  document.getElementById('share-link').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(location.href)}`;
+
+  document.getElementById('result').style.display = 'block';
+  setTimeout(() => document.getElementById('result').scrollIntoView({behavior:'smooth'}), 100);
+}
+</script>
+</body>
+</html>

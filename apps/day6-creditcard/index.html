@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クレカ相性診断 | KAJICOM</title>
+<meta name="description" content="あなたの生活スタイルに合うクレジットカードを診断。ポイントサイト経由でお得に申し込む方法も紹介。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; background: #fafaf9; color: #1a1a2e; }
+  header { background: linear-gradient(135deg, #1e3a5f 0%, #0f2340 100%); color: white; padding: 20px 16px 28px; text-align: center; }
+  header .logo { font-size: 13px; opacity: 0.7; letter-spacing: 2px; margin-bottom: 8px; }
+  header h1 { font-size: clamp(22px, 5vw, 30px); font-weight: 800; line-height: 1.3; }
+  header p { font-size: 14px; opacity: 0.85; margin-top: 8px; }
+  .badge { display: inline-block; background: #fbbf24; color: #1a1a2e; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .container { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: white; border-radius: 16px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 20px; color: #1e3a5f; }
+  .progress-bar { height: 6px; background: #e8edf5; border-radius: 3px; margin-bottom: 24px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #1e3a5f, #3b82f6); border-radius: 3px; transition: width 0.3s; }
+  .q-num { font-size: 11px; color: #1e3a5f; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; }
+  .q-text { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 16px; line-height: 1.5; }
+  .options { display: grid; gap: 8px; }
+  .option-btn { padding: 13px 16px; border: 2px solid #e8edf5; border-radius: 10px; background: white; font-size: 13px; cursor: pointer; text-align: left; transition: all 0.15s; color: #1a1a2e; font-family: inherit; }
+  .option-btn:hover { border-color: #1e3a5f; background: #f0f4ff; }
+  .option-btn.selected { border-color: #1e3a5f; background: #eff6ff; font-weight: 700; }
+  #result { display: none; }
+  .rec-hero { background: linear-gradient(135deg, #1e3a5f, #0f2340); color: white; border-radius: 16px; padding: 28px 24px; text-align: center; margin-bottom: 16px; }
+  .rec-hero .label { font-size: 12px; opacity: 0.7; margin-bottom: 6px; letter-spacing: 1px; }
+  .rec-hero .card-name { font-size: 26px; font-weight: 900; color: #fbbf24; margin-bottom: 6px; }
+  .rec-hero .match { font-size: 14px; opacity: 0.85; }
+  .rec-hero .cb-info { margin-top: 14px; background: rgba(255,255,255,0.12); border-radius: 10px; padding: 12px 16px; }
+  .rec-hero .cb-info .cb-label { font-size: 12px; opacity: 0.8; }
+  .rec-hero .cb-info .cb-amount { font-size: 22px; font-weight: 900; color: #fde68a; }
+  .feature-card { background: white; border-radius: 14px; padding: 20px; margin-bottom: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .feature-card h3 { font-size: 14px; font-weight: 700; color: #1e3a5f; margin-bottom: 12px; }
+  .feature-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f0f4ff; font-size: 13px; align-items: center; }
+  .feature-row:last-child { border-bottom: none; }
+  .feature-row .fi { font-size: 16px; flex-shrink: 0; width: 24px; text-align: center; }
+  .apply-btn { display: block; background: linear-gradient(135deg, #1e3a5f, #3b82f6); color: white; text-align: center; padding: 16px; border-radius: 12px; text-decoration: none; font-size: 16px; font-weight: 800; margin-top: 4px; box-shadow: 0 4px 14px rgba(30,58,95,0.4); }
+  .apply-note { font-size: 11px; color: #888; text-align: center; margin-top: 8px; }
+  .also-card { background: #fafaf9; border: 2px solid #e8edf5; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .also-card .also-name { font-size: 15px; font-weight: 700; color: #1e3a5f; }
+  .also-card .also-cb { font-size: 13px; color: #92400e; font-weight: 600; margin-top: 2px; }
+  .also-card .also-note { font-size: 12px; color: #666; margin-top: 4px; }
+  .dm-card { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2px solid #86efac; border-radius: 16px; padding: 22px; text-align: center; }
+  .dm-card h3 { font-size: 16px; font-weight: 800; color: #15803d; margin-bottom: 8px; }
+  .dm-card p { font-size: 13px; color: #166534; line-height: 1.6; margin-bottom: 14px; }
+  .dm-btn { display: inline-block; background: #15803d; color: white; padding: 12px 28px; border-radius: 30px; text-decoration: none; font-size: 14px; font-weight: 800; }
+  footer { text-align: center; padding: 20px; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">KAJICOM</div>
+  <div class="badge">無料診断</div>
+  <h1>クレカ相性診断</h1>
+  <p>生活スタイルから最適カードを提案。<br>ポイントサイト経由でお得に申し込む方法も。</p>
+</header>
+<div class="container">
+  <div class="card" id="quiz-card">
+    <h2>💳 あなたに合うカードを診断</h2>
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width:20%"></div></div>
+    <div id="quiz-area"></div>
+  </div>
+  <div id="result"></div>
+</div>
+<footer>© 2026 KAJICOM | <a href="https://twitter.com/sumahokojirima" style="color:#aaa">@sumahokojirima</a></footer>
+<script>
+const questions = [
+  { num:1, text:"メインの買い物はどこでしますか？", options:[
+    {text:"コンビニ・スーパーが多い", val:"daily"},
+    {text:"ネット通販（Amazon・楽天等）", val:"ec"},
+    {text:"外食・カフェをよく使う", val:"food"},
+    {text:"旅行・交通費が多い", val:"travel"},
+  ]},
+  { num:2, text:"年会費の考え方は？", options:[
+    {text:"絶対に無料がいい", val:"free"},
+    {text:"特典が十分なら数千円はOK", val:"paid"},
+  ]},
+  { num:3, text:"スマホ決済（PayPay等）は使いますか？", options:[
+    {text:"PayPayをよく使う", val:"paypay"},
+    {text:"楽天ペイをよく使う", val:"rakuten"},
+    {text:"あまり使わない", val:"none"},
+  ]},
+  { num:4, text:"今持っているカードのメインキャリアは？", options:[
+    {text:"三井住友系", val:"smbc"},
+    {text:"楽天カード", val:"rakuten"},
+    {text:"イオン系", val:"aeon"},
+    {text:"持っていない / その他", val:"none"},
+  ]},
+  { num:5, text:"クレカに求めることは？", options:[
+    {text:"ポイント還元率が高い", val:"points"},
+    {text:"旅行保険・ラウンジが使いたい", val:"travel"},
+    {text:"家族カード・ETCが欲しい", val:"family"},
+    {text:"とにかくシンプルに使いたい", val:"simple"},
+  ]},
+];
+
+const answers = {};
+let current = 0;
+
+const cards = {
+  smbc_gold: {
+    name: "三井住友カード ゴールド（NL）",
+    cb: "最大15,000pt",
+    cbNote: "ポイントサイト経由で申込時",
+    match: "コンビニ・日常使いに最強。年会費実質無料も可能。",
+    features: [
+      {icon:"✅", text:"コンビニ・マクドで最大7%還元"},
+      {icon:"✅", text:"年100万円利用で年会費永久無料"},
+      {icon:"✅", text:"旅行保険・国内空港ラウンジ付き"},
+      {icon:"✅", text:"ナンバーレスでセキュリティ高い"},
+    ],
+    link: "https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE",
+  },
+  rakuten: {
+    name: "楽天カード",
+    cb: "最大8,000pt",
+    cbNote: "ポイントサイト経由で申込時",
+    match: "楽天ユーザー必携。還元率1%＋楽天市場で3%以上。",
+    features: [
+      {icon:"✅", text:"楽天市場でポイント3〜4倍"},
+      {icon:"✅", text:"年会費永久無料"},
+      {icon:"✅", text:"楽天ペイとの組み合わせで最強"},
+      {icon:"✅", text:"新規入会ポイントも豊富"},
+    ],
+    link: "https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE",
+  },
+  aeon: {
+    name: "イオンカード",
+    cb: "最大5,000pt",
+    cbNote: "ポイントサイト経由で申込時",
+    match: "イオン・マックスバリュ利用が多い方に最適。",
+    features: [
+      {icon:"✅", text:"イオン系でポイント2倍"},
+      {icon:"✅", text:"毎月20日・30日は5%OFF"},
+      {icon:"✅", text:"年会費永久無料"},
+      {icon:"✅", text:"WAONチャージでポイント二重取り"},
+    ],
+    link: "https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE",
+  },
+  smbc_normal: {
+    name: "三井住友カード（NL）",
+    cb: "最大8,000pt",
+    cbNote: "ポイントサイト経由で申込時",
+    match: "年会費完全無料でコンビニ高還元。初めての1枚に最適。",
+    features: [
+      {icon:"✅", text:"コンビニ・マクドで最大5%還元"},
+      {icon:"✅", text:"年会費永久無料"},
+      {icon:"✅", text:"ナンバーレスで安心"},
+      {icon:"✅", text:"Vポイントで使いやすい"},
+    ],
+    link: "https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE",
+  },
+};
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('progress').style.width = ((current+1)/5*100) + '%';
+  let html = `<div class="q-num">Q${q.num} / 5</div><div class="q-text">${q.text}</div><div class="options">`;
+  q.options.forEach(opt => {
+    html += `<button class="option-btn" onclick="selectAnswer('${opt.val}', this)">${opt.text}</button>`;
+  });
+  html += '</div>';
+  document.getElementById('quiz-area').innerHTML = html;
+}
+
+function selectAnswer(val, btn) {
+  answers[current] = val;
+  btn.classList.add('selected');
+  current++;
+  setTimeout(() => {
+    if (current < questions.length) renderQuestion();
+    else showResult();
+  }, 280);
+}
+
+function showResult() {
+  document.getElementById('quiz-card').style.display = 'none';
+
+  // Simple recommendation logic
+  let rec;
+  const q1 = answers[0], q2 = answers[1], q3 = answers[2], q4 = answers[3], q5 = answers[4];
+
+  if (q3 === 'rakuten' || q4 === 'rakuten') rec = cards.rakuten;
+  else if (q1 === 'daily' && q2 === 'paid') rec = cards.smbc_gold;
+  else if (q1 === 'daily' && q2 === 'free') rec = cards.smbc_normal;
+  else if (q1 === 'food' || q1 === 'ec') rec = cards.smbc_normal;
+  else rec = cards.smbc_gold;
+
+  const alsoRecs = Object.values(cards).filter(c => c.name !== rec.name).slice(0, 2);
+
+  let html = `
+    <div class="rec-hero">
+      <div class="label">あなたへのおすすめ</div>
+      <div class="card-name">${rec.name}</div>
+      <div class="match">${rec.match}</div>
+      <div class="cb-info">
+        <div class="cb-label">ポイントサイト経由で申込むと</div>
+        <div class="cb-amount">${rec.cb} もらえます</div>
+      </div>
+    </div>
+    <div class="feature-card">
+      <h3>✨ このカードの特徴</h3>
+      ${rec.features.map(f => `<div class="feature-row"><span class="fi">${f.icon}</span><span>${f.text}</span></div>`).join('')}
+      <a href="${rec.link}" target="_blank" class="apply-btn">ポイントサイト経由で申し込む</a>
+      <div class="apply-note">※ 通常申込より${rec.cb}分お得。同じ手続きで得をします。</div>
+    </div>
+    <div class="feature-card">
+      <h3>📋 他のおすすめカード</h3>
+      ${alsoRecs.map(c => `
+        <div class="also-card">
+          <div class="also-name">${c.name}</div>
+          <div class="also-cb">🎁 ポイントサイト経由で${c.cb}</div>
+          <div class="also-note">${c.match}</div>
+        </div>`).join('')}
+    </div>
+    <div class="dm-card">
+      <h3>🤝 どれが一番得か相談したい方へ</h3>
+      <p>「自分の使い方に合うカードを選んでほしい」<br>「ポイントサイトの使い方がわからない」<br>DMで気軽に相談してください。</p>
+      <a href="https://twitter.com/messages/compose?recipient_id=1490219620045045760&text=クレカ相談" class="dm-btn" target="_blank">「クレカ相談」とDM</a>
+    </div>`;
+
+  document.getElementById('result').innerHTML = html;
+  document.getElementById('result').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

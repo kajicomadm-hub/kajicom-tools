@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>固定費まるごと診断 | KAJICOM</title>
+<meta name="description" content="スマホ・ネット・保険・サブスク…固定費を全部入力して年間削減額を診断。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; background: #f5f7fa; color: #1a1a2e; }
+  header { background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%); color: white; padding: 20px 16px 28px; text-align: center; }
+  header .logo { font-size: 13px; opacity: 0.7; letter-spacing: 2px; margin-bottom: 8px; }
+  header h1 { font-size: clamp(22px, 5vw, 30px); font-weight: 800; line-height: 1.3; }
+  header p { font-size: 14px; opacity: 0.85; margin-top: 8px; }
+  .badge { display: inline-block; background: #f59e0b; color: #1a1a2e; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .container { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: white; border-radius: 16px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 16px; color: #0e7490; }
+  .cost-item { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .cost-item .icon { font-size: 24px; width: 40px; text-align: center; flex-shrink: 0; }
+  .cost-item .info { flex: 1; }
+  .cost-item .name { font-size: 13px; font-weight: 600; color: #444; margin-bottom: 4px; }
+  .cost-item .input-wrap { position: relative; }
+  .cost-item input { width: 100%; padding: 10px 40px 10px 12px; border: 2px solid #e8edf5; border-radius: 8px; font-size: 16px; font-weight: 700; color: #1a1a2e; background: #fafbfd; }
+  .cost-item input:focus { outline: none; border-color: #0891b2; }
+  .cost-item .suffix { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #888; }
+  .divider { height: 1px; background: #e8edf5; margin: 6px 0 16px; }
+  .section-title { font-size: 13px; font-weight: 700; color: #888; letter-spacing: 1px; margin-bottom: 12px; text-transform: uppercase; }
+  .calc-btn { width: 100%; background: linear-gradient(135deg, #0891b2, #0e7490); color: white; border: none; border-radius: 12px; padding: 16px; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(8,145,178,0.4); }
+  #result { display: none; }
+  .result-hero { background: linear-gradient(135deg, #0e7490, #0891b2); color: white; border-radius: 16px; padding: 28px 24px; text-align: center; margin-bottom: 16px; }
+  .result-hero .label { font-size: 13px; opacity: 0.7; margin-bottom: 6px; }
+  .result-hero .amount { font-size: clamp(36px, 10vw, 52px); font-weight: 900; color: #fde68a; line-height: 1; }
+  .result-hero .sub { font-size: 14px; opacity: 0.8; margin-top: 8px; }
+  .result-hero .annual { margin-top: 14px; background: rgba(255,255,255,0.1); border-radius: 10px; padding: 10px 16px; font-size: 14px; }
+  .result-hero .annual strong { color: #fde68a; font-size: 18px; }
+  .tip-card { border-left: 4px solid #0891b2; background: #ecfeff; border-radius: 0 12px 12px 0; padding: 14px 16px; margin-bottom: 10px; }
+  .tip-card .tip-title { font-size: 14px; font-weight: 700; color: #0e7490; margin-bottom: 4px; }
+  .tip-card .tip-save { font-size: 18px; font-weight: 900; color: #0891b2; }
+  .tip-card .tip-detail { font-size: 12px; color: #555; margin-top: 4px; line-height: 1.5; }
+  .tip-card a { color: #0891b2; font-weight: 700; text-decoration: none; }
+  .dm-card { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2px solid #86efac; border-radius: 16px; padding: 22px; text-align: center; margin-top: 16px; }
+  .dm-card h3 { font-size: 16px; font-weight: 800; color: #15803d; margin-bottom: 8px; }
+  .dm-card p { font-size: 13px; color: #166534; line-height: 1.6; margin-bottom: 14px; }
+  .dm-btn { display: inline-block; background: #15803d; color: white; padding: 12px 28px; border-radius: 30px; text-decoration: none; font-size: 14px; font-weight: 800; }
+  footer { text-align: center; padding: 20px; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">KAJICOM</div>
+  <div class="badge">無料診断ツール</div>
+  <h1>固定費まるごと診断</h1>
+  <p>毎月の固定費を入力するだけ。<br>年間でいくら削れるか丸わかり。</p>
+</header>
+<div class="container">
+  <div class="card">
+    <h2>💴 毎月の固定費を入力してください</h2>
+    <p style="font-size:12px;color:#999;margin-bottom:16px">わからない項目は空欄でOK</p>
+
+    <div class="section-title">📱 通信費</div>
+    <div class="cost-item">
+      <div class="icon">📱</div>
+      <div class="info">
+        <div class="name">スマホ代（本人）</div>
+        <div class="input-wrap"><input type="number" id="smartphone" placeholder="8000" min="0"><span class="suffix">円/月</span></div>
+      </div>
+    </div>
+    <div class="cost-item">
+      <div class="icon">👨‍👩‍👧</div>
+      <div class="info">
+        <div class="name">家族全員のスマホ代合計</div>
+        <div class="input-wrap"><input type="number" id="family-smartphone" placeholder="20000" min="0"><span class="suffix">円/月</span></div>
+      </div>
+    </div>
+    <div class="cost-item">
+      <div class="icon">🌐</div>
+      <div class="info">
+        <div class="name">自宅ネット回線</div>
+        <div class="input-wrap"><input type="number" id="internet" placeholder="5000" min="0"><span class="suffix">円/月</span></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+
+    <div class="section-title">🛡️ 保険</div>
+    <div class="cost-item">
+      <div class="icon">🏥</div>
+      <div class="info">
+        <div class="name">生命保険・医療保険</div>
+        <div class="input-wrap"><input type="number" id="insurance" placeholder="15000" min="0"><span class="suffix">円/月</span></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+
+    <div class="section-title">📺 サブスク・定額サービス</div>
+    <div class="cost-item">
+      <div class="icon">🎬</div>
+      <div class="info">
+        <div class="name">動画配信（Netflix・Prime等）</div>
+        <div class="input-wrap"><input type="number" id="video" placeholder="2000" min="0"><span class="suffix">円/月</span></div>
+      </div>
+    </div>
+    <div class="cost-item">
+      <div class="icon">🎵</div>
+      <div class="info">
+        <div class="name">音楽・その他サブスク合計</div>
+        <div class="input-wrap"><input type="number" id="other-sub" placeholder="1500" min="0"><span class="suffix">円/月</span></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+
+    <button class="calc-btn" onclick="calculate()">🔍 削減ポイントを診断する</button>
+  </div>
+
+  <div id="result">
+    <div class="result-hero">
+      <div class="label">年間で削減できる金額（推定）</div>
+      <div class="amount" id="annual-save">¥0</div>
+      <div class="sub">工夫次第でこれだけ変わります</div>
+      <div class="annual">現在の固定費合計：月額 <strong id="current-total">¥0</strong></div>
+    </div>
+
+    <div class="card">
+      <h2>📋 削減のヒント（優先度順）</h2>
+      <div id="tips-container"></div>
+    </div>
+
+    <div class="dm-card">
+      <h3>🏠 ネット代の見直しはこちら</h3>
+      <p>SoftBank Airなら工事不要で今すぐ乗り換え可。<br>エリア確認と料金シミュレーションを無料でやります。</p>
+      <a href="https://twitter.com/messages/compose?recipient_id=1490219620045045760&text=Air気になる" class="dm-btn" target="_blank">「Air気になる」とDM</a>
+    </div>
+  </div>
+</div>
+<footer>© 2026 KAJICOM | <a href="https://twitter.com/sumahokojirima" style="color:#aaa">@sumahokojirima</a></footer>
+<script>
+function v(id) { return parseInt(document.getElementById(id).value) || 0; }
+function calculate() {
+  const smartphone = v('smartphone');
+  const familySmartphone = v('family-smartphone');
+  const internet = v('internet');
+  const insurance = v('insurance');
+  const video = v('video');
+  const otherSub = v('other-sub');
+  const total = smartphone + familySmartphone + internet + insurance + video + otherSub;
+  if (total === 0) { alert('金額を入力してください'); return; }
+
+  let tips = [];
+  let totalSave = 0;
+
+  if (smartphone > 3000) {
+    const save = smartphone - 2178;
+    tips.push({ priority: save, title: '📱 スマホ代（本人）の見直し', save: save * 12, detail: `現在${smartphone.toLocaleString()}円 → 格安SIM/ahamo等で月${(2178).toLocaleString()}円〜に。年間${(save*12).toLocaleString()}円の節約。`, link: 'https://px.a8.net/svt/ejp?a8mat=3T47R2+2EBW9M+4TIO+5ZEMP', linkText: 'ahamoを見る' });
+    totalSave += save * 12;
+  }
+  if (familySmartphone > 6000) {
+    const save = Math.floor(familySmartphone * 0.4);
+    tips.push({ priority: save, title: '👨‍👩‍👧 家族全員のスマホ代見直し', save: save * 12, detail: `家族割や格安SIMへの統一で平均40%削減できるケースが多いです。`, link: 'https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE', linkText: '節約方法をnoteで読む' });
+    totalSave += save * 12;
+  }
+  if (internet > 3500) {
+    const save = internet - 3500;
+    tips.push({ priority: save, title: '🌐 自宅ネット回線の見直し', save: save * 12, detail: `工事不要のSoftBank Airなら月額約4,000円〜。引越し予定がある方はとくにおすすめ。`, link: '#', linkText: 'エリア確認はDMで（無料）' });
+    totalSave += save * 12;
+  }
+  if (insurance > 10000) {
+    const save = Math.floor(insurance * 0.3);
+    tips.push({ priority: save, title: '🛡️ 保険の見直し', save: save * 12, detail: `月${insurance.toLocaleString()}円は相場より高い可能性。ネット保険への乗り換えで平均30%削減。` });
+    totalSave += save * 12;
+  }
+  if (video + otherSub > 3000) {
+    const save = Math.floor((video + otherSub) * 0.3);
+    tips.push({ priority: save, title: '📺 サブスクの断捨離', save: save * 12, detail: `使っていないサービスを解約するだけで月${save.toLocaleString()}円節約できます。` });
+    totalSave += save * 12;
+  }
+
+  tips.sort((a,b) => b.priority - a.priority);
+
+  document.getElementById('annual-save').textContent = '¥' + totalSave.toLocaleString();
+  document.getElementById('current-total').textContent = '¥' + total.toLocaleString();
+
+  let html = '';
+  tips.forEach((tip, i) => {
+    html += `<div style="border-left:4px solid #0891b2;background:#ecfeff;border-radius:0 12px 12px 0;padding:14px 16px;margin-bottom:10px">
+      <div style="font-size:14px;font-weight:700;color:#0e7490;margin-bottom:4px">${i===0?'🔴 最優先：':''}${tip.title}</div>
+      <div style="font-size:18px;font-weight:900;color:#0891b2">年間 ¥${tip.save.toLocaleString()} 削減可能</div>
+      <div style="font-size:12px;color:#555;margin-top:4px;line-height:1.5">${tip.detail}</div>
+      ${tip.link ? `<a href="${tip.link}" target="_blank" style="display:inline-block;margin-top:8px;background:#0891b2;color:white;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:700">${tip.linkText}</a>` : ''}
+    </div>`;
+  });
+
+  document.getElementById('tips-container').innerHTML = html;
+  document.getElementById('result').style.display = 'block';
+  setTimeout(() => document.getElementById('result').scrollIntoView({behavior:'smooth'}), 100);
+}
+</script>
+</body>
+</html>

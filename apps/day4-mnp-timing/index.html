@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MNPベストタイミング診断 | KAJICOM</title>
+<meta name="description" content="今すぐ乗り換えるべき？あなたの状況から最適な乗り換えタイミングを診断します。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; background: #f5f7fa; color: #1a1a2e; }
+  header { background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: white; padding: 20px 16px 28px; text-align: center; }
+  header .logo { font-size: 13px; opacity: 0.7; letter-spacing: 2px; margin-bottom: 8px; }
+  header h1 { font-size: clamp(22px, 5vw, 30px); font-weight: 800; line-height: 1.3; }
+  header p { font-size: 14px; opacity: 0.85; margin-top: 8px; }
+  .badge { display: inline-block; background: #fde68a; color: #92400e; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .container { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: white; border-radius: 16px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 20px; color: #b45309; }
+  .q-block { margin-bottom: 24px; }
+  .q-block .q-text { font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 12px; line-height: 1.4; }
+  .q-block .q-num { font-size: 11px; color: #d97706; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+  .options { display: grid; gap: 8px; }
+  .option-btn { padding: 13px 16px; border: 2px solid #e8edf5; border-radius: 10px; background: white; font-size: 14px; cursor: pointer; text-align: left; transition: all 0.15s; color: #1a1a2e; font-family: inherit; }
+  .option-btn:hover { border-color: #d97706; background: #fffbeb; }
+  .option-btn.selected { border-color: #d97706; background: #fffbeb; font-weight: 700; color: #92400e; }
+  .progress-bar { height: 6px; background: #e8edf5; border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #d97706, #f59e0b); border-radius: 3px; transition: width 0.3s; }
+  .next-btn { width: 100%; background: linear-gradient(135deg, #d97706, #b45309); color: white; border: none; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 800; cursor: pointer; display: none; }
+  #result { display: none; }
+  .verdict { border-radius: 16px; padding: 28px 24px; text-align: center; margin-bottom: 16px; }
+  .verdict.now { background: linear-gradient(135deg, #dc2626, #b91c1c); color: white; }
+  .verdict.soon { background: linear-gradient(135deg, #d97706, #b45309); color: white; }
+  .verdict.wait { background: linear-gradient(135deg, #0891b2, #0e7490); color: white; }
+  .verdict .icon { font-size: 48px; margin-bottom: 12px; }
+  .verdict .title { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+  .verdict .subtitle { font-size: 14px; opacity: 0.85; line-height: 1.6; }
+  .verdict .save { margin-top: 14px; background: rgba(255,255,255,0.15); border-radius: 10px; padding: 10px 16px; font-size: 14px; }
+  .verdict .save strong { font-size: 20px; color: #fde68a; }
+  .reason-card { background: white; border-radius: 14px; padding: 20px; margin-bottom: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .reason-card h3 { font-size: 15px; font-weight: 700; color: #b45309; margin-bottom: 10px; }
+  .reason-item { display: flex; gap: 10px; margin-bottom: 8px; font-size: 13px; line-height: 1.5; }
+  .reason-item .bullet { color: #d97706; font-weight: 700; flex-shrink: 0; }
+  .cta-link { display: block; background: linear-gradient(135deg, #d97706, #b45309); color: white; text-align: center; padding: 14px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 800; margin-top: 12px; }
+  .dm-card { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2px solid #86efac; border-radius: 16px; padding: 22px; text-align: center; }
+  .dm-card h3 { font-size: 16px; font-weight: 800; color: #15803d; margin-bottom: 8px; }
+  .dm-card p { font-size: 13px; color: #166534; line-height: 1.6; margin-bottom: 14px; }
+  .dm-btn { display: inline-block; background: #15803d; color: white; padding: 12px 28px; border-radius: 30px; text-decoration: none; font-size: 14px; font-weight: 800; }
+  footer { text-align: center; padding: 20px; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">KAJICOM</div>
+  <div class="badge">30秒診断</div>
+  <h1>MNPベスト<br>タイミング診断</h1>
+  <p>今すぐ？それとも待つべき？<br>あなたの状況から最適タイミングを判定。</p>
+</header>
+<div class="container">
+  <div class="card" id="quiz-card">
+    <h2>📋 4つの質問に答えてください</h2>
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+
+    <div class="q-block" id="q1">
+      <div class="q-num">Q1 / 4</div>
+      <div class="q-text">今のキャリアの月額料金はいくらですか？</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer('q1', 'low', this)">〜3,000円（すでに格安）</button>
+        <button class="option-btn" onclick="answer('q1', 'mid', this)">3,000〜6,000円</button>
+        <button class="option-btn" onclick="answer('q1', 'high', this)">6,000〜10,000円</button>
+        <button class="option-btn" onclick="answer('q1', 'very-high', this)">10,000円以上</button>
+      </div>
+    </div>
+    <div class="q-block" id="q2" style="display:none">
+      <div class="q-num">Q2 / 4</div>
+      <div class="q-text">スマホの機種代（分割払い）はまだ残っていますか？</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer('q2', 'paid', this)">払い終わっている／一括で買った</button>
+        <button class="option-btn" onclick="answer('q2', 'half', this)">あと6〜12ヶ月残っている</button>
+        <button class="option-btn" onclick="answer('q2', 'long', this)">あと12ヶ月以上残っている</button>
+        <button class="option-btn" onclick="answer('q2', 'unknown', this)">よくわからない</button>
+      </div>
+    </div>
+    <div class="q-block" id="q3" style="display:none">
+      <div class="q-num">Q3 / 4</div>
+      <div class="q-text">今のキャリアに紐付いているサービスはありますか？</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer('q3', 'none', this)">特にない</button>
+        <button class="option-btn" onclick="answer('q3', 'some', this)">メールアドレスくらい</button>
+        <button class="option-btn" onclick="answer('q3', 'many', this)">キャリア決済・ポイントを多く使っている</button>
+      </div>
+    </div>
+    <div class="q-block" id="q4" style="display:none">
+      <div class="q-num">Q4 / 4</div>
+      <div class="q-text">乗り換えに踏み切れない一番の理由は？</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer('q4', 'trouble', this)">手続きが面倒そう</button>
+        <button class="option-btn" onclick="answer('q4', 'quality', this)">繋がりにくくなるのが心配</button>
+        <button class="option-btn" onclick="answer('q4', 'timing', this)">タイミングがわからない</button>
+        <button class="option-btn" onclick="answer('q4', 'none', this)">特にない・もう乗り換えたい</button>
+      </div>
+    </div>
+
+    <button class="next-btn" id="diagnose-btn" onclick="showResult()">診断結果を見る →</button>
+  </div>
+
+  <div id="result">
+    <div class="verdict" id="verdict-box">
+      <div class="icon" id="verdict-icon">⚡</div>
+      <div class="title" id="verdict-title"></div>
+      <div class="subtitle" id="verdict-subtitle"></div>
+      <div class="save" id="verdict-save"></div>
+    </div>
+
+    <div class="reason-card" id="reason-card">
+      <h3>📌 診断の根拠</h3>
+      <div id="reasons"></div>
+      <a href="https://px.a8.net/svt/ejp?a8mat=3T47R2+2EBW9M+4TIO+5ZEMP" target="_blank" class="cta-link" id="cta-link">今すぐahamoで乗り換える</a>
+    </div>
+
+    <div class="dm-card">
+      <h3>🤝 乗り換え手順を一緒に確認します</h3>
+      <p>「自分の状況で本当に得か不安」<br>「ポイントサイト経由の方法を知りたい」<br>そんな方はDMで気軽に相談してください。</p>
+      <a href="https://twitter.com/messages/compose?recipient_id=1490219620045045760&text=MNP相談" target="_blank" class="dm-btn">「MNP相談」とDM</a>
+    </div>
+  </div>
+</div>
+<footer>© 2026 KAJICOM | <a href="https://twitter.com/sumahokojirima" style="color:#aaa">@sumahokojirima</a></footer>
+<script>
+const answers = {};
+const questions = ['q1','q2','q3','q4'];
+let current = 0;
+
+function answer(q, val, btn) {
+  answers[q] = val;
+  document.querySelectorAll(`#${q} .option-btn`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const next = questions[questions.indexOf(q) + 1];
+  setTimeout(() => {
+    if (next) {
+      document.getElementById(next).style.display = 'block';
+      document.getElementById(next).scrollIntoView({behavior:'smooth', block:'nearest'});
+    }
+    current = questions.indexOf(q) + 1;
+    document.getElementById('progress').style.width = ((current+1)/4*100) + '%';
+    if (q === 'q4') document.getElementById('diagnose-btn').style.display = 'block';
+  }, 200);
+}
+
+function showResult() {
+  const cost = answers.q1;
+  const device = answers.q2;
+  const lock = answers.q3;
+  const concern = answers.q4;
+
+  let score = 0;
+  if (cost === 'very-high') score += 3;
+  else if (cost === 'high') score += 2;
+  else if (cost === 'mid') score += 1;
+
+  if (device === 'paid') score += 2;
+  else if (device === 'half') score += 1;
+  else if (device === 'long') score -= 1;
+
+  if (lock === 'none') score += 1;
+  if (concern === 'none') score += 1;
+
+  let verdictClass, icon, title, subtitle, saveText, reasonsHTML, ctaText, ctaHref;
+
+  if (score >= 5) {
+    verdictClass = 'now';
+    icon = '🔥';
+    title = '今すぐ乗り換えを強くおすすめ';
+    subtitle = 'あなたの状況は乗り換えのベストタイミングです。\n毎月損をしている状態です。';
+    saveText = '月額を今すぐ6,000〜8,000円下げられます';
+    reasonsHTML = '<div class="reason-item"><span class="bullet">✅</span><span>月額が高く、乗り換えによる節約効果が最大</span></div><div class="reason-item"><span class="bullet">✅</span><span>機種代の縛りもなく今が一番自由なタイミング</span></div><div class="reason-item"><span class="bullet">✅</span><span>ポイントサイト経由で申し込めば＋最大1万円の還元あり</span></div>';
+    ctaText = '今すぐahamoで乗り換える（ポイントサイト経由がお得）';
+    ctaHref = 'https://px.a8.net/svt/ejp?a8mat=3T47R2+2EBW9M+4TIO+5ZEMP';
+  } else if (score >= 3) {
+    verdictClass = 'soon';
+    icon = '📅';
+    title = '3ヶ月以内の乗り換えがおすすめ';
+    subtitle = '今すぐでなくてもOKですが、\n早めに準備を始めると損が少ないです。';
+    saveText = '準備しておけば最適なタイミングを逃しません';
+    reasonsHTML = '<div class="reason-item"><span class="bullet">⚠️</span><span>機種代の残りがある場合は払い終わってから</span></div><div class="reason-item"><span class="bullet">✅</span><span>今のうちにポイントサイトに登録だけしておくのがおすすめ</span></div><div class="reason-item"><span class="bullet">✅</span><span>キャリアメールの移行先だけ先に準備しておくとスムーズ</span></div>';
+    ctaText = '今のうちにハピタスに無料登録だけしておく';
+    ctaHref = 'https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE';
+  } else {
+    verdictClass = 'wait';
+    icon = '🧘';
+    title = 'あわてなくてOK';
+    subtitle = '今の状況では乗り換えのメリットが\n限られています。無理に動く必要はありません。';
+    saveText = '半年後に再診断がおすすめです';
+    reasonsHTML = '<div class="reason-item"><span class="bullet">ℹ️</span><span>すでに格安SIMなら現状維持が正解のことが多い</span></div><div class="reason-item"><span class="bullet">ℹ️</span><span>機種代が多く残っている場合は払い終わってからが損なし</span></div><div class="reason-item"><span class="bullet">💡</span><span>次の乗り換えタイミングに備えて情報収集だけ始めておきましょう</span></div>';
+    ctaText = 'フォローして最新情報をチェック';
+    ctaHref = 'https://twitter.com/sumahokojirima';
+  }
+
+  document.getElementById('verdict-box').className = `verdict ${verdictClass}`;
+  document.getElementById('verdict-icon').textContent = icon;
+  document.getElementById('verdict-title').textContent = title;
+  document.getElementById('verdict-subtitle').textContent = subtitle;
+  document.getElementById('verdict-save').innerHTML = `<strong>${saveText}</strong>`;
+  document.getElementById('reasons').innerHTML = reasonsHTML;
+  document.getElementById('cta-link').textContent = ctaText;
+  document.getElementById('cta-link').href = ctaHref;
+
+  document.getElementById('quiz-card').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポイ活収益計算機 | KAJICOM</title>
+<meta name="description" content="ポイ活で月いくら稼げる？行動パターンを選ぶだけで年間収益を自動計算。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; background: #f5f7fa; color: #1a1a2e; min-height: 100vh; }
+  header { background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%); color: white; padding: 20px 16px 28px; text-align: center; }
+  header .logo { font-size: 13px; opacity: 0.7; letter-spacing: 2px; margin-bottom: 8px; }
+  header h1 { font-size: clamp(22px, 5vw, 30px); font-weight: 800; line-height: 1.3; }
+  header p { font-size: 14px; opacity: 0.85; margin-top: 8px; }
+  .badge { display: inline-block; background: #f59e0b; color: #1a1a2e; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; letter-spacing: 1px; }
+  .container { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: white; border-radius: 16px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 16px; color: #4c1d95; }
+  .check-group { margin-bottom: 20px; }
+  .check-group label.header { display: block; font-size: 13px; font-weight: 700; color: #555; margin-bottom: 10px; }
+  .check-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid #e8edf5; border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: all 0.15s; }
+  .check-item:hover { border-color: #7c3aed; background: #faf5ff; }
+  .check-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: #7c3aed; flex-shrink: 0; }
+  .check-item .item-info { flex: 1; }
+  .check-item .item-name { font-size: 14px; font-weight: 600; }
+  .check-item .item-earn { font-size: 12px; color: #7c3aed; font-weight: 600; }
+  .check-item .item-desc { font-size: 11px; color: #999; margin-top: 2px; }
+  .freq-select { display: flex; gap: 8px; margin-top: 6px; }
+  .freq-btn { flex: 1; padding: 6px; border: 1px solid #ddd; border-radius: 6px; background: white; font-size: 11px; cursor: pointer; text-align: center; transition: all 0.15s; }
+  .freq-btn.active { background: #7c3aed; color: white; border-color: #7c3aed; font-weight: 700; }
+  .calc-btn { width: 100%; background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; border: none; border-radius: 12px; padding: 16px; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(124,58,237,0.4); }
+  #result { display: none; }
+  .result-hero { background: linear-gradient(135deg, #4c1d95, #7c3aed); color: white; border-radius: 16px; padding: 28px 24px; text-align: center; margin-bottom: 16px; }
+  .result-hero .label { font-size: 13px; opacity: 0.7; margin-bottom: 6px; }
+  .result-hero .amount { font-size: clamp(36px, 10vw, 52px); font-weight: 900; color: #fde68a; line-height: 1; }
+  .result-hero .sub { font-size: 14px; opacity: 0.8; margin-top: 8px; }
+  .breakdown { background: rgba(255,255,255,0.1); border-radius: 10px; padding: 12px 16px; margin-top: 14px; text-align: left; }
+  .breakdown-item { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .breakdown-item:last-child { border-bottom: none; font-weight: 700; }
+  .action-card { border: 2px solid #e8edf5; border-radius: 14px; padding: 16px; margin-bottom: 10px; }
+  .action-card.priority { border-color: #7c3aed; background: #faf5ff; }
+  .action-name { font-size: 14px; font-weight: 700; color: #4c1d95; }
+  .action-earn { font-size: 20px; font-weight: 900; color: #7c3aed; margin: 4px 0; }
+  .action-note { font-size: 12px; color: #666; }
+  .action-link { display: block; margin-top: 10px; background: #7c3aed; color: white; text-align: center; padding: 10px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700; }
+  .dm-card { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2px solid #86efac; border-radius: 16px; padding: 22px; text-align: center; }
+  .dm-card h3 { font-size: 16px; font-weight: 800; color: #15803d; margin-bottom: 8px; }
+  .dm-card p { font-size: 13px; color: #166534; line-height: 1.6; margin-bottom: 14px; }
+  .dm-btn { display: inline-block; background: #15803d; color: white; padding: 12px 28px; border-radius: 30px; text-decoration: none; font-size: 14px; font-weight: 800; }
+  footer { text-align: center; padding: 20px; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">KAJICOM</div>
+  <div class="badge">無料ツール</div>
+  <h1>ポイ活収益計算機</h1>
+  <p>やることを選ぶだけで<br>月間・年間の収益を自動計算します</p>
+</header>
+<div class="container">
+  <div class="card">
+    <h2>💡 やっていること・やれそうなことを選んでください</h2>
+
+    <div class="check-group">
+      <label class="header">🛍️ ネットショッピング</label>
+      <label class="check-item">
+        <input type="checkbox" id="shopping" data-earn-low="500" data-earn-mid="1500" data-earn-high="3000">
+        <div class="item-info">
+          <div class="item-name">ポイントサイト経由でネット通販</div>
+          <div class="item-earn">月500〜3,000pt</div>
+          <div class="item-desc">ハピタス・モッピー経由でAmazon・楽天など</div>
+        </div>
+      </label>
+    </div>
+
+    <div class="check-group">
+      <label class="header">📱 MNP・スマホ乗り換え</label>
+      <label class="check-item">
+        <input type="checkbox" id="mnp" data-earn-low="8000" data-earn-mid="8000" data-earn-high="8000">
+        <div class="item-info">
+          <div class="item-name">ポイントサイト経由でMNP申し込み</div>
+          <div class="item-earn">1回あたり5,000〜12,000pt</div>
+          <div class="item-desc">自分・家族の乗り換えタイミングで</div>
+        </div>
+      </label>
+    </div>
+
+    <div class="check-group">
+      <label class="header">💳 クレジットカード</label>
+      <label class="check-item">
+        <input type="checkbox" id="creditcard" data-earn-low="8000" data-earn-mid="12000" data-earn-high="15000">
+        <div class="item-info">
+          <div class="item-name">ポイントサイト経由でクレカ申し込み</div>
+          <div class="item-earn">1枚あたり5,000〜15,000pt</div>
+          <div class="item-desc">三井住友・JCB・イオンなど</div>
+        </div>
+      </label>
+    </div>
+
+    <div class="check-group">
+      <label class="header">🏦 口座開設・証券</label>
+      <label class="check-item">
+        <input type="checkbox" id="fintech" data-earn-low="3000" data-earn-mid="8000" data-earn-high="15000">
+        <div class="item-info">
+          <div class="item-name">ネット銀行・証券口座の開設</div>
+          <div class="item-earn">1件あたり3,000〜20,000pt</div>
+          <div class="item-desc">楽天銀行・SBI証券・マネックスなど</div>
+        </div>
+      </label>
+    </div>
+
+    <div class="check-group">
+      <label class="header">🎮 アプリ・サービス</label>
+      <label class="check-item">
+        <input type="checkbox" id="apps" data-earn-low="200" data-earn-mid="500" data-earn-high="1000">
+        <div class="item-info">
+          <div class="item-name">アプリDL・無料登録案件</div>
+          <div class="item-earn">月200〜1,000pt</div>
+          <div class="item-desc">コツコツ積み上げ型</div>
+        </div>
+      </label>
+    </div>
+
+    <div class="check-group">
+      <label class="header">📣 友達紹介</label>
+      <label class="check-item">
+        <input type="checkbox" id="referral" data-earn-low="1000" data-earn-mid="3000" data-earn-high="10000">
+        <div class="item-info">
+          <div class="item-name">ポイントサイトの友達紹介</div>
+          <div class="item-earn">1人あたり500〜1,500pt</div>
+          <div class="item-desc">SNSで広げると青天井に</div>
+        </div>
+      </label>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">📊 月間収益を計算する</button>
+  </div>
+
+  <div id="result">
+    <div class="result-hero">
+      <div class="label">あなたのポイ活月間収益（推定）</div>
+      <div class="amount" id="monthly-earn">¥0</div>
+      <div class="sub">月間（1pt=1円換算）</div>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+
+    <div class="card">
+      <h2>🚀 まず始めるべきアクション</h2>
+      <div id="actions-container"></div>
+    </div>
+
+    <div class="dm-card">
+      <h3>📝 ポイ活の始め方を全部まとめました</h3>
+      <p>どのポイントサイトに登録すべきか、<br>どの案件から始めるか、<br>詳しくはnoteとXで発信しています。</p>
+      <a href="https://twitter.com/sumahokojirima" target="_blank" class="dm-btn">Xをフォローする</a>
+    </div>
+  </div>
+</div>
+<footer>© 2026 KAJICOM | <a href="https://twitter.com/sumahokojirima" style="color:#aaa">@sumahokojirima</a></footer>
+
+<script>
+function calculate() {
+  const items = [
+    { id: 'shopping', name: 'ネットショッピング還元', link: 'https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE', linkText: 'ハピタスに無料登録' },
+    { id: 'mnp', name: 'MNP乗り換え', link: 'https://px.a8.net/svt/ejp?a8mat=3T47R2+2EBW9M+4TIO+5ZEMP', linkText: 'ahamoで乗り換える' },
+    { id: 'creditcard', name: 'クレカ申し込み', link: 'https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE', linkText: 'モッピーで案件を探す' },
+    { id: 'fintech', name: '口座開設', link: 'https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE', linkText: '案件を探す' },
+    { id: 'apps', name: 'アプリ・登録案件', link: 'https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE', linkText: 'ハピタスで探す' },
+    { id: 'referral', name: '友達紹介', link: 'https://px.a8.net/svt/ejp?a8mat=4B3TF0+8NZ6JE+1LP8+BWVTE', linkText: 'ハピタスに登録して紹介を始める' },
+  ];
+
+  let total = 0;
+  let checked = [];
+  let breakdownHTML = '';
+
+  items.forEach(item => {
+    const el = document.getElementById(item.id);
+    if (el && el.checked) {
+      const earn = parseInt(el.dataset.earnMid);
+      total += earn;
+      checked.push({...item, earn});
+      breakdownHTML += `<div class="breakdown-item"><span>${item.name}</span><span>+¥${earn.toLocaleString()}</span></div>`;
+    }
+  });
+  breakdownHTML += `<div class="breakdown-item"><span>合計</span><span>¥${total.toLocaleString()}/月</span></div>`;
+
+  if (checked.length === 0) {
+    alert('1つ以上選んでください');
+    return;
+  }
+
+  document.getElementById('monthly-earn').textContent = '¥' + total.toLocaleString();
+  document.getElementById('breakdown').innerHTML = breakdownHTML;
+
+  let actionsHTML = '';
+  checked.sort((a,b) => b.earn - a.earn).slice(0, 3).forEach((item, i) => {
+    actionsHTML += `
+      <div class="action-card ${i===0?'priority':''}">
+        <div class="action-name">${i===0?'★ 最優先：':''}${item.name}</div>
+        <div class="action-earn">¥${item.earn.toLocaleString()}<span style="font-size:13px;font-weight:400;color:#666">/月（推定）</span></div>
+        <div class="action-note">ポイントサイト経由で申し込むと還元あり</div>
+        <a href="${item.link}" target="_blank" class="action-link">${item.linkText}</a>
+      </div>`;
+  });
+
+  document.getElementById('actions-container').innerHTML = actionsHTML;
+  document.getElementById('result').style.display = 'block';
+  setTimeout(() => document.getElementById('result').scrollIntoView({behavior:'smooth'}), 100);
+}
+</script>
+</body>
+</html>
