@@ -1,6 +1,6 @@
 # アプリリリース告知投稿（GitHub Pages URL確定後に差し替え）
 # BASE_URL = "https://kajicom-adm.github.io/kajicom-tools"
-BASE_URL = "https://kajicom-adm.github.io/kajicom-tools"  # ★デプロイ後に確認
+BASE_URL = "https://kajicomadm-hub.github.io/kajicom-tools"
 
 APP_POSTS = [
     # Day 1: スマホ代節約シミュレーター
